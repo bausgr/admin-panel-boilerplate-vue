@@ -16,6 +16,9 @@ const orderQuery = listQuery.extend({
 });
 
 // Body schemas are shared with the Vue forms (src/shared/schemas.ts).
+/** Largest value Order.total (Decimal(10,2)) can hold; larger totals get a 400 instead of a DB error. */
+export const MAX_ORDER_TOTAL = new Prisma.Decimal('99999999.99');
+
 const createSchema = orderCreateSchema;
 const updateSchema = orderUpdateSchema;
 
@@ -130,6 +133,9 @@ ordersRouter.post('/', async (req, res) => {
         }
         lines.push({ productId, quantity, unitPrice: product.price });
         total = total.add(product.price.mul(quantity));
+      }
+      if (total.greaterThan(MAX_ORDER_TOTAL)) {
+        throw new OrderError(400, 'The order total is too large. Split it into smaller orders.');
       }
 
       const created = await tx.order.create({

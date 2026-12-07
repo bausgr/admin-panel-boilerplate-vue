@@ -10,6 +10,14 @@ if (process.env.NODE_ENV === 'production') throw new Error('Refusing to seed wit
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error('DATABASE_URL is not set.');
+
+// A remote database (Vercel Preview, first-time Production) needs an explicit opt-in, so a .env that
+// points somewhere unexpected can't be wiped by accident. Only the host is printed, never the URL.
+const host = new URL(connectionString).hostname;
+if (!['localhost', '127.0.0.1', '::1', '[::1]'].includes(host) && process.env.ALLOW_REMOTE_SEED !== 'true') {
+  throw new Error(`Refusing to seed the remote database at ${host}. Set ALLOW_REMOTE_SEED=true to seed it on purpose.`);
+}
+console.log(`Seeding the database at ${host}...`);
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 
 const PEOPLE = [

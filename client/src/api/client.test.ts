@@ -48,6 +48,22 @@ describe('api()', () => {
     expect(onUnauthorized).toHaveBeenCalledOnce();
   });
 
+  it('retries once after a lost refresh, since another tab may have renewed the cookies', async () => {
+    const onUnauthorized = vi.fn();
+    setUnauthorizedHandler(onUnauthorized);
+    let calls = 0;
+    server.use(
+      http.post('/api/auth/refresh', () => HttpResponse.json({ error: 'Session expired.' }, { status: 401 })),
+      http.get('/api/things', () => {
+        calls++;
+        return calls === 1 ? HttpResponse.json({ error: 'Expired.' }, { status: 401 }) : HttpResponse.json({ ok: true });
+      }),
+    );
+    await expect(api('/api/things')).resolves.toEqual({ ok: true });
+    expect(calls).toBe(2);
+    expect(onUnauthorized).not.toHaveBeenCalled();
+  });
+
   it("throws the server's message and field errors", async () => {
     server.use(
       http.post('/api/users', () =>

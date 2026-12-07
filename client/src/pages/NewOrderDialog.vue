@@ -9,7 +9,8 @@ import { formatMoney } from '@/utils/format';
 import { inputClass, primaryButtonClass, secondaryButtonClass } from '@/utils/styles';
 
 const open = defineModel<boolean>('open', { required: true });
-const props = defineProps<{ customers: User[]; products: Product[] }>();
+// customersTotal/productsTotal: how many exist on the server, when that is more than the lists hold.
+const props = defineProps<{ customers: User[]; products: Product[]; customersTotal?: number; productsTotal?: number }>();
 const emit = defineEmits<{ created: [order: OrderDetail] }>();
 
 interface Line {
@@ -97,6 +98,9 @@ async function create() {
             <option value="">Choose a customer…</option>
             <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }} ({{ c.email }})</option>
           </select>
+          <p v-if="(customersTotal ?? 0) > customers.length" class="mt-1 text-sm text-amber-700">
+            Showing the first {{ customers.length }} of {{ customersTotal }} active customers.
+          </p>
           <p v-if="errors.fields.value.customerId" id="n-customer-error" class="mt-1 text-sm text-rose-700">{{ errors.fields.value.customerId }}</p>
         </div>
         <fieldset>
@@ -133,6 +137,9 @@ async function create() {
           </div>
           <p v-if="errors.fields.value.items" class="mt-1 text-sm text-rose-700">{{ errors.fields.value.items }}</p>
           <p v-if="!products.length" class="mt-1 text-sm text-slate-500">No active products in stock.</p>
+          <p v-if="(productsTotal ?? 0) > products.length" class="mt-1 text-sm text-amber-700">
+            Showing the first {{ products.length }} of {{ productsTotal }} products in stock.
+          </p>
           <button
             ref="addLineButton"
             type="button"

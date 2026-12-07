@@ -30,7 +30,23 @@ describe('app shell', () => {
 
     await user.keyboard('{Escape}');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    expect(document.activeElement).toBe(toggle);
+    await waitFor(() => expect(document.activeElement).toBe(toggle));
+  });
+
+  it('makes the page behind the open drawer inert, and restores it on close', async () => {
+    signedIn();
+    await renderApp('/users');
+    const user = userEvent.setup();
+    const page = await screen.findByTestId('page-content');
+    expect(page.hasAttribute('inert')).toBe(false);
+
+    await user.click(await screen.findByRole('button', { name: 'Open menu' }));
+    await waitFor(() => expect(page.hasAttribute('inert')).toBe(true));
+    // The drawer itself stays usable.
+    expect(screen.getByRole('navigation', { name: 'Main' }).closest('[inert]')).toBeNull();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(page.hasAttribute('inert')).toBe(false));
   });
 
   it('marks the current page in the navigation and shows the pending badge', async () => {

@@ -83,7 +83,9 @@ export function createApp({ publicDir = defaultPublicDir }: { publicDir?: string
       res.status(status).json({ error: 'Invalid request body.' });
       return;
     }
-    console.error(err);
+    // Log only the error's identity, not the whole object: Prisma errors can carry query parameters (emails...).
+    const { name, code, message } = err as { name?: string; code?: string; message?: string };
+    console.error('Unhandled error:', { name, code, message });
     res.status(500).json({ error: 'Something went wrong.' });
   });
 
