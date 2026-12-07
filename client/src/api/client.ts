@@ -83,7 +83,9 @@ export async function api<T>(url: string, options: ApiOptions = {}): Promise<T> 
   }
 
   let res = await fetch(url, withCsrf(init));
-  if (res.status === 401 && refresh && (await refreshSession())) {
+  if (res.status === 401 && refresh) {
+    // Retry even if this tab's refresh lost: another tab sharing the cookies may have just renewed them.
+    await refreshSession();
     res = await fetch(url, withCsrf(init));
   }
   if (!res.ok) {

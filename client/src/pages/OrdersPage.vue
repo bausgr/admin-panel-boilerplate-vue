@@ -55,6 +55,9 @@ function onUpdated() {
 const newOpen = ref(false);
 const customers = shallowRef<User[]>([]);
 const products = shallowRef<Product[]>([]);
+// The lists load at most 100 entries (the API's page-size limit); the dialog says so when more exist.
+const customersTotal = ref(0);
+const productsTotal = ref(0);
 
 async function openNewOrder() {
   try {
@@ -64,6 +67,8 @@ async function openNewOrder() {
     ]);
     customers.value = [...c.items].sort((a, b) => a.name.localeCompare(b.name));
     products.value = p.items;
+    customersTotal.value = c.total;
+    productsTotal.value = p.total;
     newOpen.value = true;
   } catch {
     toast.show('Could not load customers or products.', 'error');
@@ -190,5 +195,12 @@ async function remove(order: OrderSummary) {
   </section>
 
   <OrderDetailsDialog v-model:open="detailsOpen" :order="current" @updated="onUpdated" />
-  <NewOrderDialog v-model:open="newOpen" :customers="customers" :products="products" @created="onCreated" />
+  <NewOrderDialog
+    v-model:open="newOpen"
+    :customers="customers"
+    :products="products"
+    :customers-total="customersTotal"
+    :products-total="productsTotal"
+    @created="onCreated"
+  />
 </template>

@@ -65,11 +65,26 @@ authRouter.post('/login', async (req, res) => {
   res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role } });
 });
 
+/** How long a rotated refresh token is treated as a parallel tab's refresh rather than reuse (theft). */
+export const ROTATION_GRACE_MS = 30_000;
+
+export function withinRotationGrace(revokedAt: Date, now: Date = new Date()): boolean {
+  const age = now.getTime() - revokedAt.getTime();
+  return age >= 0 && age < ROTATION_GRACE_MS;
+}
+
 authRouter.post('/refresh', async (req, res) => {
   const token: string | undefined = req.cookies?.[REFRESH_COOKIE];
   const stored = token
     ? await prisma.refreshToken.findUnique({ where: { tokenHash: hashToken(token) }, include: { user: true } })
     : null;
+
+  if (stored?.revokedAt && withinRotationGrace(stored.revokedAt)) {
+    // Another tab (sharing this cookie) rotated it a moment ago: not theft. Keep the cookies that
+    // rotation just set; the client retries its request with them.
+    res.status(401).json({ error: 'Session expired. Please sign in again.' });
+    return;
+  }
 
   if (!stored || stored.revokedAt || stored.expiresAt < new Date()) {
     if (stored && stored.revokedAt) {
@@ -94,18 +109,14 @@ authRouter.post('/refresh', async (req, res) => {
 
   // Rotate: revoke the old token, issue a new one with the same remember-me choice.
   // The conditional update makes this atomic: of two concurrent refreshes with the same token,
-  // only one gets count === 1; the other is treated as reuse.
+  // only one gets count === 1. The other lost a race with a parallel tab (it was revoked just now),
+  // so it gets a 401 without clearing the cookies the winner sets, and without revoking anything.
   const remember = wasRemembered(stored.createdAt, stored.expiresAt);
   const { count } = await prisma.refreshToken.updateMany({
     where: { id: stored.id, revokedAt: null },
     data: { revokedAt: new Date() },
   });
   if (count !== 1) {
-    await prisma.refreshToken.updateMany({
-      where: { userId: stored.userId, revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
-    clearAuthCookies(res);
     res.status(401).json({ error: 'Session expired. Please sign in again.' });
     return;
   }

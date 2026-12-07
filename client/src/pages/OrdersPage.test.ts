@@ -78,6 +78,21 @@ describe('orders page', () => {
     });
   });
 
+  it('says so when there are more customers or products than the dialog lists', async () => {
+    signedIn();
+    const customers = users.filter((u) => u.role === 'CUSTOMER');
+    server.use(
+      http.get('/api/users', () => HttpResponse.json({ ...paged(customers), total: 140 })),
+      http.get('/api/products', () => HttpResponse.json({ ...paged(products), total: 230 })),
+    );
+    await renderApp('/orders');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'New order' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New order' });
+    expect(within(dialog).getByText(`Showing the first ${customers.length} of 140 active customers.`)).toBeTruthy();
+    expect(within(dialog).getByText(`Showing the first ${products.length} of 230 products in stock.`)).toBeTruthy();
+  });
+
   it('changes the status from the details dialog, confirming a cancellation', async () => {
     signedIn();
     let patched: unknown;

@@ -13,3 +13,5 @@ src/generated/
 legacy/
 # Left behind by the Playwright MCP browser tools
 .playwright-mcp/
+# Claude Code local settings (launch configs, local permissions): never publish
+.claude/

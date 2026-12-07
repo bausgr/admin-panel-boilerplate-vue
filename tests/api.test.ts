@@ -116,6 +116,18 @@ describe('login validation', () => {
   });
 });
 
+describe('refresh rotation grace', () => {
+  it('treats a token rotated in the last 30 s as a parallel tab, older ones as reuse', async () => {
+    const { withinRotationGrace } = await import('../src/auth/routes.js');
+    const now = new Date('2026-12-07T10:00:00Z');
+    expect(withinRotationGrace(new Date(now.getTime() - 1_000), now)).toBe(true);
+    expect(withinRotationGrace(new Date(now.getTime() - 29_999), now)).toBe(true);
+    expect(withinRotationGrace(new Date(now.getTime() - 30_000), now)).toBe(false);
+    expect(withinRotationGrace(new Date(now.getTime() - 3_600_000), now)).toBe(false);
+    expect(withinRotationGrace(new Date(now.getTime() + 5_000), now)).toBe(false);
+  });
+});
+
 describe('demo login', () => {
   it('is opt-in with DEMO_LOGIN and never enabled in production', async () => {
     const { demoLoginEnabled } = await import('../src/auth/routes.js');

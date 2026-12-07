@@ -16,9 +16,11 @@ const header = useTemplateRef('header');
 const sidebar = useTemplateRef('sidebar');
 const main = useTemplateRef('main');
 
-function closeSidebar() {
+async function closeSidebar() {
   const hadFocus = sidebar.value?.$el.contains(document.activeElement);
   sidebarOpen.value = false;
+  // Wait until the page is no longer inert, or the browser refuses to focus the toggle.
+  await nextTick();
   if (hadFocus && !desktop.value) header.value?.focusSidebarToggle();
 }
 
@@ -60,7 +62,8 @@ onMounted(() => void session.refreshBadge());
   </a>
   <div class="flex h-full">
     <AppSidebar ref="sidebar" :open="sidebarOpen" @close="closeSidebar" />
-    <div class="flex min-w-0 flex-1 flex-col">
+    <!-- While the mobile drawer is open, the page behind it is inert: no focus, clicks or screen-reader browsing. -->
+    <div class="flex min-w-0 flex-1 flex-col" :inert="(sidebarOpen && !desktop) || undefined" data-testid="page-content">
       <AppHeader ref="header" v-model:menu-open="menuOpen" :sidebar-open="sidebarOpen" @open-sidebar="sidebarOpen = true" />
       <main id="main" ref="main" class="flex-1 overflow-y-auto focus:outline-hidden" tabindex="-1">
         <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
