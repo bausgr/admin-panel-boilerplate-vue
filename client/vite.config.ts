@@ -15,7 +15,7 @@ export default defineConfig({
       '@shared': fileURLToPath(new URL('../src/shared', import.meta.url)),
     },
   },
-  // Vite's own public dir is unused: its output goes to the repo's public/, which Express and the Vercel CDN serve.
+  // Vite's own public dir is unused: its output goes to the repo's public/, which Express serves (locally and on Vercel).
   publicDir: false,
   build: {
     outDir: fileURLToPath(new URL('../public', import.meta.url)),

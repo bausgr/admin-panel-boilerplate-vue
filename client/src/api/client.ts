@@ -25,7 +25,7 @@ export function csrfToken(): string | null {
   return match?.[1] ? decodeURIComponent(match[1]) : null;
 }
 
-/** The CDN serves the page without the csrf_token cookie; any API response sets it. */
+/** Fallback: Express sets the csrf_token cookie on every response, but if it is missing (cleared, or a cached page), any API response sets it. */
 export async function ensureCsrfCookie(): Promise<void> {
   if (!csrfToken()) await fetch('/api/auth/me').catch(() => undefined);
 }
