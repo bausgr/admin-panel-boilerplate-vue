@@ -125,7 +125,12 @@ describe('demo login', () => {
     expect(demoLoginEnabled({ NODE_ENV: 'production', DEMO_LOGIN: 'true' })).toBe(false);
     expect(demoLoginEnabled({ VERCEL: '1', VERCEL_ENV: 'preview', NODE_ENV: 'production' })).toBe(false);
     expect(demoLoginEnabled({ VERCEL: '1', VERCEL_ENV: 'preview', DEMO_LOGIN: 'true' })).toBe(true);
+    // Vercel runs Preview with NODE_ENV=production too; VERCEL_ENV decides there.
+    expect(demoLoginEnabled({ VERCEL: '1', VERCEL_ENV: 'preview', NODE_ENV: 'production', DEMO_LOGIN: 'true' })).toBe(true);
     expect(demoLoginEnabled({ VERCEL: '1', VERCEL_ENV: 'production', DEMO_LOGIN: 'true' })).toBe(false);
+    expect(demoLoginEnabled({ VERCEL: '1', VERCEL_ENV: 'production', NODE_ENV: 'production', DEMO_LOGIN: 'true' })).toBe(false);
+    expect(demoLoginEnabled({ VERCEL: '1', VERCEL_ENV: 'development', DEMO_LOGIN: 'true' })).toBe(false);
+    expect(demoLoginEnabled({ VERCEL: '1', DEMO_LOGIN: 'true' })).toBe(false);
   });
 
   it('serves the demo login only when DEMO_LOGIN=true', async () => {
