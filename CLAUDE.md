@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A boilerplate admin dashboard: an Express + TypeScript JSON API (`src/`, `/api/*`) and a Vue 3 + TypeScript single-page client (`client/`, built by Vite into `public/`). Data (users, products, orders) lives in a local PostgreSQL database via Prisma 7. Git: private GitHub repo, branches + PRs only. Helmet, rate limiting (Redis store when `REDIS_URL` is set) and CSRF are in `src/lib/security.ts` (see Auth). Deployed on Vercel (see Deploy).
+A boilerplate admin dashboard: an Express + TypeScript JSON API (`src/`, `/api/*`) and a Vue 3 + TypeScript single-page client (`client/`, built by Vite into `public/`). Data (users, products, orders) lives in a local PostgreSQL database via Prisma 7. Git: public GitHub repo (`bausgr/admin-panel-boilerplate-vue`), branches + PRs only; everything committed, history included, is published. Helmet, rate limiting (Redis store when `REDIS_URL` is set) and CSRF are in `src/lib/security.ts` (see Auth). Deployed on Vercel (see Deploy).
 
 ## Commands
 
