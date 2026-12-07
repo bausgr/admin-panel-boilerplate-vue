@@ -57,6 +57,23 @@ describe('routing', () => {
     expect((await fetch(`${base}/assets/missing.js`)).status).toBe(404);
   });
 
+  it('makes browsers fetch the app page fresh on every load', async () => {
+    // Same size and mtime across deployments made the old ETag match, so browsers kept stale bundles.
+    // Without ETag/Last-Modified a browser has nothing to revalidate with, so it always gets a fresh 200.
+    for (const page of ['/', '/index.html', '/orders']) {
+      const res = await fetch(base + page, { headers: { accept: 'text/html' } });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('cache-control')).toBe('no-cache');
+      expect(res.headers.get('etag')).toBeNull();
+      expect(res.headers.get('last-modified')).toBeNull();
+    }
+  });
+
+  it('caches content-hashed assets for good', async () => {
+    const res = await fetch(`${base}/assets/app.js`);
+    expect(res.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
+  });
+
   it('does not answer API clients with the app', async () => {
     const res = await fetch(`${base}/api/nope`, { headers: { accept: 'text/html' } });
     expect(res.status).toBe(404);

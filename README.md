@@ -101,7 +101,7 @@ previews/        screenshots
 The app deploys to Vercel from Git: a branch push creates a Preview, and a merge to `main` releases to production.
 
 - **Build**: `vercel-build` runs `prisma migrate deploy` for production only, then `npm run build`.
-- **Serving**: the CDN serves `public/`, and `vercel.json` rewrites page URLs to `index.html` and repeats the security headers.
+- **Serving**: the Express function serves `public/` (hashed `/assets/*` cached for a year, `index.html` always fetched fresh), and `vercel.json` rewrites page URLs to `index.html` and repeats the security headers.
 - **Environment variables**: use separate databases, Redis and `JWT_SECRET` for Production and Preview. See `.env.example`.
 
 ## Screenshots
