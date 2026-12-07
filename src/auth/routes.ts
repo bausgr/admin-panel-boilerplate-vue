@@ -21,10 +21,12 @@ const INVALID_LOGIN = 'Incorrect email or password.';
 /**
  * The seeded demo login for the sign-in page's "demo" button. Opt-in only (DEMO_LOGIN=true in local .env or on
  * Vercel Preview), never in production, even if set there. Keeps the password out of the HTML.
+ * On Vercel only VERCEL_ENV decides: every deployment, Preview included, runs with NODE_ENV=production.
  */
 export function demoLoginEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  if (env.VERCEL_ENV === 'production' || env.NODE_ENV === 'production') return false;
-  return env.DEMO_LOGIN === 'true';
+  if (env.DEMO_LOGIN !== 'true') return false;
+  if (env.VERCEL) return env.VERCEL_ENV === 'preview';
+  return env.NODE_ENV !== 'production';
 }
 
 authRouter.get('/demo', (_req, res) => {
