@@ -1,8 +1,8 @@
 {
-  "name": "admin-panel-sample",
+  "name": "admin-panel-boilerplate-vue",
   "version": "0.1.0",
   "private": true,
-  "description": "Boilerplate admin dashboard: Express + TypeScript API serving static HTML pages, PostgreSQL via Prisma.",
+  "description": "Boilerplate admin dashboard: Vue 3 + TypeScript client on an Express + TypeScript API, PostgreSQL via Prisma.",
   "type": "module",
   "engines": {
     "node": ">=22.12.0 <23"
